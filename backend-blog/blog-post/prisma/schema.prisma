@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./prisma/dev.db"
+}
+
+model Users {
+  id             Int      @id @default(autoincrement())
+  email          String   @unique
+  name           String?
+  role           String   @default("USER") // Possible values: "ADMIN", "AUTHOR", "USER"
+  hashedPassword String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  posts          Posts[]
+}
+
+model Posts {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  authorId Int?
+  author   Users? @relation(fields: [authorId], references: [id])
+}
